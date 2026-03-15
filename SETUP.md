@@ -57,6 +57,8 @@ Open your browser and navigate to **http://localhost:5173**
 ### Basic Workflow
 
 1. **Add API Endpoints**
+   - Manually enter details OR
+   - Click "📋 Import from cURL" to paste Postman/Chrome cURL commands
    - Click "➕ Add Another API" to add more APIs
    - Fill in:
      - Name (e.g., "Production API")
@@ -78,6 +80,31 @@ Open your browser and navigate to **http://localhost:5173**
 4. **Export Reports**
    - Click "📥 Export JSON" or "📥 Export CSV"
    - Reports include all statistics and metrics
+
+### Importing cURL Commands
+
+1. Click "📋 Import from cURL" button
+2. Paste your cURL command from:
+   - Postman (Export → cURL)
+   - Chrome DevTools (Network → Copy as cURL)
+3. The tool automatically extracts:
+   - URL
+   - HTTP method
+   - Headers
+   - Request body (if present)
+
+### Viewing Saved Reports
+
+1. Click "📊 View Saved Report" button
+2. Either:
+   - Upload a previously exported JSON file
+   - Paste the JSON data directly
+   - Drag & drop a JSON file
+3. The report opens on a dedicated viewer page
+4. Options on the viewer page:
+   - **🖨️ Print Report**: Print or save as PDF
+   - **← Back to Main**: Return to the main tool
+5. All charts and statistics are displayed exactly as they were
 
 ### Example Configuration
 

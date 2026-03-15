@@ -10,6 +10,9 @@ A lightweight web-based tool for comparing API performance with real-time analyt
 - ⚡ **Real-time Updates** - Live progress tracking during tests
 - 🎯 **Accurate Timing** - High-precision performance measurement
 - 💾 **Multiple Export Formats** - JSON, CSV, HTML reports
+- 📋 **cURL Import** - Import API configs from Postman or Chrome cURL commands
+- 📊 **Report Viewer** - Import and visualize previously exported JSON reports on a dedicated page
+- 🖨️ **Print Reports** - Print-friendly report layout for documentation
 
 ## Tech Stack
 
@@ -58,12 +61,24 @@ npm start
 
 ## Usage
 
+### Running Comparisons
+
 1. Open http://localhost:5173 in your browser
-2. Add API endpoints to compare (URL, method, headers, body)
+2. Add API endpoints to compare:
+   - Manually enter URL, method, headers, body
+   - OR click "📋 Import from cURL" to paste Postman/Chrome cURL commands
 3. Configure test parameters (iterations, concurrency, timeout)
-4. Click "Run Comparison" to start testing
+4. Click "▶️ Run Comparison" to start testing
 5. View real-time progress and results
-6. Export reports in your preferred format
+6. Export reports in JSON or CSV format
+
+### Viewing Saved Reports
+
+1. Click "📊 View Saved Report" button
+2. Upload a previously exported JSON file or paste the JSON data
+3. View the complete report with all charts and statistics on a dedicated page
+4. Use the "🖨️ Print Report" button to print or save as PDF
+5. Click "← Back to Main" to return to the comparison tool
 
 ## Project Structure
 

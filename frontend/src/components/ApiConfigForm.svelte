@@ -1,4 +1,6 @@
 <script>
+  import CurlImporter from './CurlImporter.svelte';
+  
   export let apis;
   export let testConfig;
   
@@ -25,6 +27,14 @@
     apis = apis.map(api => 
       api.id === id ? { ...api, [field]: value } : api
     );
+  }
+
+  function handleCurlImport(apiConfig) {
+    // Add imported API to the list
+    apis = [...apis, {
+      id: nextId++,
+      ...apiConfig
+    }];
   }
 </script>
 
@@ -117,9 +127,12 @@
       </div>
     {/each}
 
-    <button on:click={addApi} class="secondary">
-      ➕ Add Another API
-    </button>
+    <div class="action-buttons">
+      <button on:click={addApi} class="secondary">
+        ➕ Add Another API
+      </button>
+      <CurlImporter onImport={handleCurlImport} />
+    </div>
   </div>
 
   <div class="test-config-section">
@@ -230,6 +243,12 @@
   select,
   textarea {
     width: 100%;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
   }
 
   .test-config-section {

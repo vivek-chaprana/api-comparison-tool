@@ -2,7 +2,10 @@
   import ApiConfigForm from './components/ApiConfigForm.svelte';
   import ComparisonProgress from './components/ComparisonProgress.svelte';
   import ReportView from './components/ReportView.svelte';
+  import ReportImporter from './components/ReportImporter.svelte';
+  import ReportViewerPage from './components/ReportViewerPage.svelte';
   import { apis, testConfig, comparisonResult, isRunning, progress } from './lib/stores.js';
+  import { currentPage } from './lib/pageStore.js';
   import { startComparison, subscribeToProgress, getResults } from './lib/api.js';
 
   let errorMessage = '';
@@ -100,6 +103,9 @@
   }
 </script>
 
+{#if $currentPage === 'viewer'}
+  <ReportViewerPage />
+{:else}
 <main>
   <header>
     <h1>⚡ API Compare Tool</h1>
@@ -127,6 +133,10 @@
       >
         🔄 Reset
       </button>
+    {/if}
+
+    {#if !$isRunning}
+      <ReportImporter />
     {/if}
   </div>
 
@@ -165,6 +175,7 @@
     </div>
   {/if}
 </main>
+{/if}
 
 <style>
   main {

@@ -1,8 +1,10 @@
 <script>
   import { onMount } from 'svelte';
-  import { getExportUrl } from '../lib/api.js';
+  import { exportAsJSON, exportAsCSV } from '../lib/api.js';
   
   export let result;
+  // eslint-disable-next-line no-unused-vars
+  export let showPrintButton = false;
   
   let Chart;
   let chartCanvas;
@@ -105,19 +107,39 @@
     return num.toFixed(decimals);
   }
 
-  function downloadReport(format) {
-    window.location.href = getExportUrl(result.comparisonId, format);
+  function downloadJSON() {
+    const filename = `comparison-${result.comparisonId || 'imported'}-${Date.now()}.json`;
+    exportAsJSON(result, filename);
+  }
+
+  function downloadCSV() {
+    const filename = `comparison-${result.comparisonId || 'imported'}-${Date.now()}.csv`;
+    exportAsCSV(result, filename);
+  }
+
+  function printReport() {
+    window.print();
   }
 </script>
 
 <div class="report-container">
+  <div class="print-only-header">
+    <h1 style="margin: 0 0 0.5rem 0;">API Comparison Report</h1>
+    <p style="margin: 0; color: #666;">Generated: {new Date(result.timestamp).toLocaleString()}</p>
+  </div>
+
   <div class="report-header">
     <h2>📈 Comparison Results</h2>
     <div class="export-buttons">
-      <button on:click={() => downloadReport('json')} class="secondary">
+      {#if showPrintButton}
+        <button on:click={printReport} class="secondary no-print">
+          🖨️ Print
+        </button>
+      {/if}
+      <button on:click={downloadJSON} class="secondary no-print">
         📥 Export JSON
       </button>
-      <button on:click={() => downloadReport('csv')} class="secondary">
+      <button on:click={downloadCSV} class="secondary no-print">
         📥 Export CSV
       </button>
     </div>
@@ -231,6 +253,10 @@
     background: rgba(255, 255, 255, 0.05);
     padding: 2rem;
     border-radius: 12px;
+  }
+
+  .print-only-header {
+    display: none;
   }
 
   .report-header {
@@ -390,6 +416,116 @@
     .summary-label,
     .url {
       color: rgba(0, 0, 0, 0.7);
+    }
+  }
+
+  /* Print-specific styles */
+  @media print {
+    .print-only-header {
+      display: block !important;
+      border-bottom: 2px solid #333;
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .report-container {
+      background: white !important;
+      padding: 1rem !important;
+      border-radius: 0 !important;
+    }
+
+    .chart-container {
+      display: none !important;
+    }
+
+    .report-header {
+      border-bottom: 2px solid #333;
+      padding-bottom: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .summary-card {
+      background: white !important;
+      border: 1px solid #ccc !important;
+      page-break-inside: avoid;
+    }
+
+    .summary-label {
+      color: #666 !important;
+    }
+
+    .summary-value {
+      color: #333 !important;
+    }
+
+    .chart-container {
+      background: white !important;
+      padding: 0.5rem !important;
+      page-break-inside: avoid;
+      margin-bottom: 1rem;
+    }
+
+    .results-table {
+      page-break-inside: avoid;
+    }
+
+    table {
+      background: white !important;
+    }
+
+    th {
+      background: #f0f0f0 !important;
+      color: black !important;
+    }
+
+    td {
+      background: white !important;
+      color: black !important;
+    }
+
+    .api-name {
+      color: black !important;
+    }
+
+    .success-rate .high {
+      color: #006600 !important;
+    }
+
+    .success-rate .medium {
+      color: #996600 !important;
+    }
+
+    .success-rate .low {
+      color: #990000 !important;
+    }
+
+    .detail-card {
+      background: white !important;
+      border: 1px solid #ccc !important;
+      page-break-inside: avoid;
+      margin-bottom: 1rem;
+    }
+
+    .detail-card h4 {
+      color: #333 !important;
+    }
+
+    .url {
+      color: #666 !important;
+    }
+
+    .badge {
+      background: #f0f0f0 !important;
+      color: black !important;
+      border: 1px solid #ccc !important;
+    }
+
+    .errors {
+      color: #990000 !important;
+    }
+
+    .error-item {
+      color: #990000 !important;
     }
   }
 </style>
