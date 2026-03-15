@@ -73,10 +73,15 @@ router.get('/compare/:id/status', (req: Request, res: Response) => {
   res.setHeader('Content-Type', 'text/event-stream');
   res.setHeader('Cache-Control', 'no-cache');
   res.setHeader('Connection', 'keep-alive');
+  res.setHeader('X-Accel-Buffering', 'no'); // Disable buffering in nginx
 
   // Create client callback
   const sendUpdate = (data: string) => {
-    res.write(`data: ${data}\n\n`);
+    try {
+      res.write(`data: ${data}\n\n`);
+    } catch (error) {
+      console.error('Error sending SSE update:', error);
+    }
   };
 
   // Register client
@@ -89,13 +94,27 @@ router.get('/compare/:id/status', (req: Request, res: Response) => {
   const result = comparisonResults.get(id);
   if (result) {
     sendUpdate(JSON.stringify({
+      comparisonId: id,
+      apiName: 'init',
       status: result.status,
-      progress: 0
+      progress: 0,
+      currentIteration: 0,
+      totalIterations: 0
     }));
   }
 
+  // Keep connection alive with periodic heartbeat
+  const heartbeat = setInterval(() => {
+    try {
+      res.write(': heartbeat\n\n');
+    } catch (error) {
+      clearInterval(heartbeat);
+    }
+  }, 15000); // Every 15 seconds
+
   // Clean up on client disconnect
   req.on('close', () => {
+    clearInterval(heartbeat);
     const clients = activeComparisons.get(id);
     if (clients) {
       clients.delete(sendUpdate);
@@ -173,17 +192,30 @@ async function runComparisonAsync(
   try {
     const comparator = createComparator();
 
-    // Progress callback
+    // Track last update time for throttling
+    const lastUpdate: Map<string, number> = new Map();
+    const THROTTLE_MS = 1000; // Update every 1 second
+
+    // Progress callback with throttling
     const onProgress = (apiName: string, current: number, total: number) => {
-      const progress = Math.round((current / total) * 100);
-      broadcastUpdate(comparisonId, {
-        comparisonId,
-        apiName,
-        progress,
-        currentIteration: current,
-        totalIterations: total,
-        status: 'running'
-      });
+      const now = Date.now();
+      const lastTime = lastUpdate.get(apiName) || 0;
+      
+      // Only send update if enough time has passed or it's the final iteration
+      if (now - lastTime >= THROTTLE_MS || current === total || current === 1) {
+        const progress = Math.round((current / total) * 100);
+        const update = {
+          comparisonId,
+          apiName,
+          progress,
+          currentIteration: current,
+          totalIterations: total,
+          status: 'running' as const
+        };
+        
+        broadcastUpdate(comparisonId, update);
+        lastUpdate.set(apiName, now);
+      }
     };
 
     // Run comparison
@@ -226,11 +258,20 @@ async function runComparisonAsync(
 /**
  * Broadcast update to all connected clients
  */
-function broadcastUpdate(comparisonId: string, update: ProgressUpdate): void {
+function broadcastUpdate(comparisonId: string, update: any) {
   const clients = activeComparisons.get(comparisonId);
-  if (clients) {
+  
+  if (clients && clients.size > 0) {
     const data = JSON.stringify(update);
-    clients.forEach(sendUpdate => sendUpdate(data));
+    
+    clients.forEach(sendUpdate => {
+      try {
+        sendUpdate(data);
+      } catch (error) {
+        console.error('Error broadcasting to client:', error);
+      }
+    });
+
   }
 }
 

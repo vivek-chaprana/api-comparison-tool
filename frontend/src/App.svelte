@@ -63,15 +63,30 @@
       const response = await startComparison(processedApis, $testConfig);
       currentComparisonId = response.comparisonId;
 
+      // Initialize progress for all APIs
+      const initialProgress = {};
+      processedApis.forEach(api => {
+        initialProgress[api.name] = {
+          progress: 0,
+          currentIteration: 0,
+          totalIterations: $testConfig.iterations,
+          status: 'running'
+        };
+      });
+      $progress = initialProgress;
+
+      // Small delay to ensure backend is ready
+      await new Promise(resolve => setTimeout(resolve, 100));
+
       // Subscribe to progress updates
       unsubscribe = subscribeToProgress(
         currentComparisonId,
         (update) => {
-          // Update progress
-          $progress = {
-            ...$progress,
+          // Directly update the progress store - triggers full reactivity
+          progress.update(p => ({
+            ...p,
             [update.apiName]: update
-          };
+          }));
         },
         async () => {
           // Comparison completed
@@ -81,11 +96,13 @@
         },
         (error) => {
           // Error occurred
+          console.error('Comparison error:', error);
           errorMessage = error.message || 'An error occurred during comparison';
           $isRunning = false;
         }
       );
     } catch (error) {
+      console.error('Failed to start comparison:', error);
       errorMessage = error.message || 'Failed to start comparison';
       $isRunning = false;
     }

@@ -24,6 +24,11 @@ export function subscribeToProgress(comparisonId, onUpdate, onComplete, onError)
 
   eventSource.onmessage = (event) => {
     try {
+      // Skip heartbeat messages
+      if (event.data.startsWith(':')) {
+        return;
+      }
+      
       const data = JSON.parse(event.data);
       
       if (data.status === 'completed') {
@@ -32,11 +37,12 @@ export function subscribeToProgress(comparisonId, onUpdate, onComplete, onError)
       } else if (data.status === 'failed') {
         eventSource.close();
         onError(new Error('Comparison failed'));
-      } else {
+      } else if (data.apiName !== 'init') {
+        // Skip init message, only process actual progress updates
         onUpdate(data);
       }
     } catch (error) {
-      console.error('Error parsing SSE data:', error);
+      console.error('Error parsing SSE data:', error, event.data);
     }
   };
 
@@ -46,7 +52,9 @@ export function subscribeToProgress(comparisonId, onUpdate, onComplete, onError)
     onError(error);
   };
 
-  return () => eventSource.close();
+  return () => {
+    eventSource.close();
+  };
 }
 
 export async function getResults(comparisonId) {

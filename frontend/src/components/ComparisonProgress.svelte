@@ -1,36 +1,33 @@
 <script>
   export let progress = {};
   export let apis = [];
-
-  function getProgressForApi(apiName) {
-    return progress[apiName] || { progress: 0, currentIteration: 0, totalIterations: 0 };
-  }
 </script>
 
 <div class="progress-container">
   <h2>📊 Testing Progress</h2>
 
-  {#each apis as api}
-    {@const apiProgress = getProgressForApi(api.name)}
-    <div class="progress-card">
-      <div class="progress-header">
-        <h3>{api.name}</h3>
-        <span class="progress-text">
-          {apiProgress.currentIteration} / {apiProgress.totalIterations}
-        </span>
+  {#each apis as api (api.name)}
+    {#key progress[api.name]}
+      <div class="progress-card">
+        <div class="progress-header">
+          <h3>{api.name}</h3>
+          <span class="progress-text">
+            {progress[api.name]?.currentIteration || 0} / {progress[api.name]?.totalIterations || 0}
+          </span>
+        </div>
+        
+        <div class="progress-bar-container">
+          <div 
+            class="progress-bar" 
+            style="width: {progress[api.name]?.progress || 0}%"
+          />
+        </div>
+        
+        <div class="progress-percentage">
+          {progress[api.name]?.progress || 0}%
+        </div>
       </div>
-      
-      <div class="progress-bar-container">
-        <div 
-          class="progress-bar" 
-          style="width: {apiProgress.progress}%"
-        />
-      </div>
-      
-      <div class="progress-percentage">
-        {apiProgress.progress}%
-      </div>
-    </div>
+    {/key}
   {/each}
 </div>
 

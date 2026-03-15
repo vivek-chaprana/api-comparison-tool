@@ -40,7 +40,6 @@ export class ApiComparator {
     );
 
     const duration = timer.stop();
-    console.log(`Total comparison duration: ${duration.toFixed(2)}ms`);
 
     return allResults;
   }
@@ -60,13 +59,14 @@ export class ApiComparator {
       const result = await this.requester.makeRequest(api, config.timeout);
       results.push(result);
 
+      // Report progress every iteration or at key milestones
       if (onProgress) {
         onProgress(api.name, i + 1, config.iterations);
       }
 
       // Small delay to avoid overwhelming the server
       if (i < config.iterations - 1) {
-        await this.delay(10);
+        await this.delay(50);
       }
     }
 
